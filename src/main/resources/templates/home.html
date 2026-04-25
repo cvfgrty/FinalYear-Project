@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Celeberia - Event Management</title>
+    <link rel="stylesheet" href="css/home.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+   <div class="a">
+    <!-- Navigation Bar -->
+    <div class="navbar">
+        <a href="#home" class="nav-item nav-link active">Home</a>
+        <a href="#about" class="nav-item nav-link">About</a>
+        <a href="#services" class="nav-item nav-link">Our Services</a>
+        <a href="#gallery" class="nav-item nav-link">Gallery</a>
+        <a href="#reviews" class="nav-item nav-link">Customer Reviews</a>
+        <a href="#offers" class="nav-item nav-link">Special Offers</a>
+        <a href="#contact" class="nav-item nav-link">Contact</a>
+        <a href="/register" id="signupBtn" class="nav-item nav-link">Sign-Up</a>
+        <a href="/login" id="signinBtn" class="nav-item nav-link">Sign-In</a>
+    </div>
+
+    <!-- Home Section -->
+    <div class="banner banner-expand-lg" id="home">
+        <div class="slider d-flex flex-wrap justify-content-center align-items-center" style="--quantity: 11">
+          <div class="item m-2" style="--position: 1">
+            <img src="images/wedding.jpg" alt="Wedding" class="img-fluid rounded shadow" />
+          </div>
+          <div class="item m-2" style="--position: 2">
+            <img src="images/concert.jpg" alt="Concert" class="img-fluid rounded shadow" />
+          </div>
+          <div class="item m-2" style="--position: 3">
+            <img src="images/hall.jpeg" alt="Hall" class="img-fluid rounded shadow" />
+          </div>
+          <div class="item m-2" style="--position: 4">
+            <img src="images/workshops.jpg" alt="Workshops" class="img-fluid rounded shadow" />
+          </div>
+          <div class="item m-2" style="--position: 5">
+            <img src="images/wedh.jpg" alt="Wedh" class="img-fluid rounded shadow" />
+          </div>
+          <div class="item m-2" style="--position: 6">
+            <img src="images/met.jpg" alt="Met" class="img-fluid rounded shadow" />
+          </div>
+          <div class="item m-2" style="--position: 7">
+            <img src="images/sra.jpg" alt="Sra" class="img-fluid rounded shadow" />
+          </div>
+          <div class="item m-2" style="--position: 8">
+            <img src="images/1.jpg" alt="1" class="img-fluid rounded shadow" />
+          </div>
+          <div class="item m-2" style="--position: 9">
+            <img src="images/3.jpg" alt="3" class="img-fluid rounded shadow" />
+          </div>
+          <div class="item m-2" style="--position: 10">
+            <img src="images/4.jpg" alt="4" class="img-fluid rounded shadow" />
+          </div>
+          <div class="item m-2" style="--position: 11">
+            <img src="images/8415.jpg" alt="2" class="img-fluid rounded shadow" />
+          </div>
+        </div>
+        <div class="content">
+            <h1 data-content="CSS ONLY">Celeberia</h1>
+            <div class="author">
+                <h2>Turning Your Moments</h2>
+                <p>Into Memories</p>
+                <p class="par">- Seamless event management for every occasion</p>
+            </div>
+        </div>
+   </div>
+
+  <!-- About Section -->
+<section id="about" class="section">
+    <h2>About Us</h2>
+    <div class="about-content">
+        <div class="about-text">
+            <p>Celeberia is your ultimate event management solution. We specialize in automating and streamlining event workflows, ensuring seamless planning, execution, and post-event analysis. Our platform is designed to make event management effortless and efficient.</p>
+            <p>With years of experience and a passion for perfection, we turn your moments into unforgettable memories. Let us handle the details while you enjoy the celebration!</p>
+        </div>
+        <div class="about-image">
+            <img src="images/about-us.jpg" alt="About Us">
+        </div>
+    </div>
+</section>
+
+ <!-- Our Services Section -->
+<section id="services" class="section">
+    <h2>Our Services</h2>
+    <div class="services-container">
+        <div class="service-card">
+            <i class="fas fa-calendar-alt"></i>
+            <h3>Event Planning</h3>
+            <p>From weddings to corporate events, we handle all aspects of event planning with precision.</p>
+        </div>
+        <div class="service-card">
+            <i class="fas fa-map-marker-alt"></i>
+            <h3>Venue Booking</h3>
+            <p>Find and book the perfect venue for your event with our extensive database.</p>
+        </div>
+        <div class="service-card">
+            <i class="fas fa-users"></i>
+            <h3>Attendee Management</h3>
+            <p>Efficiently manage attendee registrations, tickets, and communications.</p>
+        </div>
+        <div class="service-card">
+            <i class="fas fa-camera"></i>
+            <h3>Photography & Videography</h3>
+            <p>Capture every moment with our professional photography and videography services.</p>
+        </div>
+        <div class="service-card">
+            <i class="fas fa-utensils"></i>
+            <h3>Catering Services</h3>
+            <p>Delight your guests with our exquisite catering options tailored to your event.</p>
+        </div>
+        <div class="service-card">
+            <i class="fas fa-music"></i>
+            <h3>Entertainment</h3>
+            <p>From live bands to DJs, we provide the best entertainment for your event.</p>
+        </div>
+    </div>
+</section>
+
+   <!-- Gallery Section -->
+   <section id="gallery" class="section">
+    <h2>Gallery</h2>
+    <div class="gallery-container">
+        <!-- Gallery Images -->
+        <div class="gallery-item">
+            <img src="images/marriage.jpg" alt="Wedding" onclick="openModal('images/marriage.jpg', 'Wedding', 'A beautiful wedding ceremony with elegant decorations and a joyful atmosphere.')">
+        </div>
+        <div class="gallery-item">
+            <img src="images/Buffet-style-catering.jpg" alt="Catering" onclick="openModal('images/Buffet-style-catering.jpg', 'Catering', 'A lavish buffet-style catering service offering a variety of cuisines.')">
+        </div>
+        <div class="gallery-item">
+            <img src="images/dancing.jpg" alt="Hall" onclick="openModal('images/dancing.jpg', 'Dancing', 'A lively dance floor with guests enjoying the music and celebrations.')">
+        </div>
+        <div class="gallery-item">
+            <img src="images/decorations.jpg" alt="Decorations" onclick="openModal('images/decorations.jpg', 'Decorations', 'Stunning decorations that transform the venue into a magical space.')">
+        </div>
+        <div class="gallery-item">
+            <img src="images/workshop.jpg" alt="Workshops" onclick="openModal('images/workshop.jpg', 'Workshops', 'Interactive workshops that engage and inspire the attendees.')">
+        </div>
+        <div class="gallery-item">
+            <img src="images/fireworks.jpg" alt="Fireworks" onclick="openModal('images/fireworks.jpg', 'Fireworks', 'A breathtaking fireworks display lighting up the night sky.')">
+        </div>
+        <div class="gallery-item">
+            <img src="images/photo.jpg" alt="Photography" onclick="openModal('images/photo.jpg', 'Photography', 'Professional photography capturing the best moments of the event.')">
+        </div>
+        <div class="gallery-item">
+            <img src="images/R.jpg" alt="Flower Decorations" onclick="openModal('images/R.jpg', 'Flower Decorations', 'Elegant flower arrangements adding beauty and charm to the venue.')">
+        </div>
+    </div>
+
+    <!-- Modal Pop-up -->
+    <div id="myModal" class="modal">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <img class="modal-content" id="modalImage">
+        <div class="modal-description">
+            <h2 id="modalTitle"></h2>
+            <p id="modalText"></p>
+        </div>
+    </div>
+</section>
+   <!-- Customer Reviews Section -->
+   <section id="reviews" class="section">
+       <h2>Customer Reviews</h2>
+       <div class="reviews-container">
+           <div class="review-card">
+               <p>"Celeberia made our wedding planning so easy! Highly recommended!"</p>
+               <span>- John & Jane</span>
+           </div>
+           <div class="review-card">
+               <p>"The best event management tool I've ever used. Saved us so much time!"</p>
+               <span>- Sarah</span>
+           </div>
+           <div class="review-card">
+               <p>"Amazing platform for corporate events. Everything was perfectly organized."</p>
+               <span>- Michael</span>
+           </div>
+       </div>
+   </section>
+
+   <!-- Special Offers Section -->
+   <!-- Special Offers Section -->
+<section id="offers" class="section">
+    <h2>Special Offers</h2>
+    <div class="offers-container">
+        <div class="offer-card">
+            <img src="images/summer-wedding.jpg" alt="Summer Weddings">
+            <h3>Summer Weddings</h3>
+            <p>Get 20% off on all wedding packages booked for the summer season.</p>
+            <a href="#" class="offer-btn">Learn More</a>
+        </div>
+        <div class="offer-card">
+            <img src="images/festive-discounts.jpg" alt="Festive Discounts">
+            <h3>Festive Discounts</h3>
+            <p>Enjoy special discounts on festive event bookings.</p>
+            <a href="#" class="offer-btn">Learn More</a>
+        </div>
+        <div class="offer-card">
+            <img src="images/corporate-events.jpg" alt="Corporate Events">
+            <h3>Corporate Events</h3>
+            <p>Book your corporate events and get a free consultation session.</p>
+            <a href="#" class="offer-btn">Learn More</a>
+        </div>
+    </div>
+</section>
+
+  <!-- Contact Section -->
+<section id="contact" class="section">
+    <h2>Contact Us</h2>
+    <div class="contact-container">
+        <div class="contact-info">
+            <div class="info-item">
+                <i class="fas fa-map-marker-alt"></i>
+                <p>123 Event Street, Celebration City</p>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-phone"></i>
+                <p>+1 234 567 890</p>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-envelope"></i>
+                <p>info@celeberia.com</p>
+            </div>
+        </div>
+        <form id="contactForm">
+            <input type="text" name="name" placeholder="Your Name" required>
+            <input type="email" name="email" placeholder="Your Email" required>
+            <textarea name="message" placeholder="Your Message" required></textarea>
+            <button type="submit">Send Message</button>
+        </form>
+    </div>
+</section>
+
+   <!-- Footer -->
+   <footer>
+       <p>&copy; 2023 Celeberia. All rights reserved.</p>
+   </footer>
+
+   <!-- JavaScript for Form Submission -->
+   <script>
+   // Function to open the modal
+   function openModal(imageSrc, title, description) {
+       const modal = document.getElementById("myModal");
+       const modalImage = document.getElementById("modalImage");
+       const modalTitle = document.getElementById("modalTitle");
+       const modalText = document.getElementById("modalText");
+
+       modal.style.display = "block"; // Show the modal
+       modalImage.src = imageSrc; // Set the image source
+       modalTitle.textContent = title; // Set the title
+       modalText.textContent = description; // Set the description
+   }
+
+   // Function to close the modal
+   function closeModal() {
+       const modal = document.getElementById("myModal");
+       modal.style.display = "none"; // Hide the modal
+   }
+
+   // Close the modal if the user clicks outside the modal content
+   window.onclick = function(event) {
+       const modal = document.getElementById("myModal");
+       if (event.target === modal) {
+           modal.style.display = "none";
+       }
+   }
+       // Handle form submission using JavaScript
+       document.getElementById('contactForm').addEventListener('submit', function (event) {
+           event.preventDefault(); // Prevent the default form submission
+
+           // Get form data
+           const formData = new FormData(this);
+
+           // Send the form data to the server using Fetch API
+           fetch('/contact', {
+               method: 'POST',
+               body: formData
+           })
+           .then(response => {
+               if (response.ok) {
+                   // Show an alert message
+                   alert('Thank you for your response! We will approach you soon.');
+                   // Clear the form
+                   document.getElementById('contactForm').reset();
+               } else {
+                   alert('Something went wrong. Please try again.');
+               }
+           })
+           .catch(error => {
+               console.error('Error:', error);
+               alert('Something went wrong. Please try again.');
+           });
+       });
+   </script>
+</body>
+</html>

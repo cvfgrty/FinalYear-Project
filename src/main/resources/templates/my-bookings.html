@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings</title>
+</head>
+<body>
+    <div class="user-icon" th:if="${session.loggedInUser}" onclick="toggleDropdown()">
+        <img src="/images/user.jpg" alt="User Icon" width="40" height="40">
+        <!-- Dropdown Menu -->
+        <div class="dropdown-menu" id="dropdownMenu">
+            <a href="/my-bookings">My Bookings</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </div>
+
+    <h1>My Bookings</h1>
+    <!-- Display the user's bookings here -->
+</body>
+</html>

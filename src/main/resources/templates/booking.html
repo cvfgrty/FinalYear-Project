@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Application</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        .search-container {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border-radius: 5px;
+        }
+
+        .search-container label {
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .search-container input[type="date"],
+        .search-container select {
+            padding: 5px;
+            border: none;
+            border-radius: 5px;
+            margin-right: 20px;
+            font-size: 14px;
+        }
+
+        .search-container button {
+            padding: 8px 15px;
+            background-color: white;
+            color: #4CAF50;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .search-container button:hover {
+            background-color: #45a049;
+            color: white;
+        }
+
+        #roomResults {
+        display: flex;
+        flex-wrap: wrap; /* Allow cards to wrap to the next line */
+        gap: 20px; /* Space between cards */
+        justify-content: center; /* Center the cards */
+    }
+
+    /* Individual room card styling */
+    .room-card {
+        border: 1px solid #ddd; /* Light border for each card */
+        border-radius: 10px; /* Rounded corners */
+        padding: 15px; /* Padding inside the card */
+        width: 300px; /* Fixed width for consistency */
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
+        background-color: #fff; /* White background for the card */
+        text-align: center; /* Center-align text */
+    }
+
+    /* Image styling */
+    .room-card img {
+        width: 100%; /* Ensure the image fills the card width */
+        height: 200px; /* Fixed height for uniformity */
+        object-fit: cover; /* Crop the image to fit the dimensions without distortion */
+        border-radius: 8px; /* Match the card's corner rounding */
+        margin-bottom: 10px; /* Add space below the image */
+    }
+
+    /* Room card button styling */
+    .room-card button {
+        background-color: #007BFF; /* Primary blue color */
+        color: #fff; /* White text */
+        border: none; /* Remove default button border */
+        border-radius: 5px; /* Rounded button corners */
+        padding: 10px 20px; /* Padding for button size */
+        cursor: pointer; /* Pointer cursor for hover effect */
+        transition: background-color 0.3s ease; /* Smooth transition on hover */
+    }
+
+    .room-card button:hover {
+        background-color: #0056b3; /* Darker blue on hover */
+    }
+        #weatherMessage {
+            margin-top: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+         .room-image {
+        width: 100%; /* Ensures the image scales responsively */
+        max-width: 600px; /* Maximum width for the image */
+        height: auto; /* Maintains the aspect ratio */
+        object-fit: cover; /* Crops the image to fit the dimensions if needed */
+        border-radius: 10px; /* Optional: Rounded corners for better aesthetics */
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Optional: Shadow for depth */
+    }
+        /* General styling for the weather message container */
+/* Center the container in the page */
+.weather-container {
+    background-color: #e0f7fa; /* Soft cyan background */
+    border: 2px solid #00acc1; /* Cyan border */
+    border-radius: 15px; /* Rounded corners */
+    padding: 15px 20px; /* Reduced padding inside the box */
+    margin: 30px auto; /* Adjusted margin for centering */
+    text-align: center; /* Center the text */
+    width: 80%; /* Set a percentage width */
+    max-width: 600px; /* Maximum width */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Add shadow for depth */
+    font-family: 'Verdana', sans-serif; /* Modern font style */
+    color: #006064; /* Dark teal for the text */
+}
+
+/* Style the paragraph (p) */
+.weather-container p {
+    font-size: 1.2rem; /* Slightly larger text for the paragraph */
+    color: #004d40; /* Match title color */
+    line-height: 1.4; /* Reduced line spacing */
+    margin: 10px 0; /* Add vertical spacing between elements */
+}
+
+/* Add hover effect to make it interactive */
+.weather-container:hover {
+    transform: scale(1.05); /* Slight zoom-in effect */
+    transition: all 0.3s ease; /* Smooth transition */
+    background-color: #b2ebf2; /* Lighter cyan on hover */
+}
+
+
+    </style>
+</head>
+<body onload="fetchAndDisplayAllRooms()">
+    <div id="bookingPage">
+        <div class="search-container">
+            <label for="startDate">Start Date:</label>
+            <input type="date" id="startDate" name="startDate" />
+
+            <label for="endDate">End Date:</label>
+            <input type="date" id="endDate" name="endDate" />
+
+            <label for="city">Location:</label>
+            <select id="city" name="city">
+                <option value="">All</option>
+                <option value="Hyderabad">Kakinada</option>
+                <option value="Tirupati">Rajamandry</option>
+                <option value="Chennai">samlkot</option>
+                <option value="Pune">Peddapuram</option>
+                <option value="Bangalore">Petapuram</option>
+            </select>
+
+            <button onclick="searchRooms()">Search</button>
+        </div>
+<div id="weatherMessage" class="weather-container">
+    <p>Welcome to BookAStay!</p>
+    <p>Your journey to comfort starts here!</p>
+</div>
+
+       
+        <div id="roomResults"></div>
+    </div>
+
+    <div id="bookingDetailsPage" style="display: none;">
+        <div id="roomDetails"></div>
+        <button onclick="confirmBooking()">Confirm Booking</button>
+        <button onclick="goBack()">Go Back</button>
+    </div>
+
+    <script>
+        const API_BASE_URL = "http://localhost:8001/api";
+        const WEATHER_API_KEY = '7c46122a5053bfaea751c6c3354e14d9';
+        const WEATHER_API_URL = "https://api.openweathermap.org/data/2.5/weather";
+        let availableRooms = [];
+        let selectedRoom = null;
+
+        async function fetchAndDisplayAllRooms() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/rooms`);
+                if (!response.ok) throw new Error("Failed to fetch room data");
+
+                availableRooms = await response.json();
+                displayRooms(availableRooms);
+            } catch (error) {
+                console.error("Error fetching room data:", error);
+                alert("Failed to fetch room data. Please try again later.");
+            }
+        }
+
+        function displayRooms(rooms) {
+            const roomResultsDiv = document.getElementById('roomResults');
+            roomResultsDiv.innerHTML = '';
+
+            if (rooms.length === 0) {
+                roomResultsDiv.innerHTML = "<p>No rooms found for the selected criteria.</p>";
+            } else {
+                rooms.forEach((room) => {
+                    const roomHtml = `
+                        <div class="room-card">
+                            <h4>${room.hotelname}</h4>
+                            <p>City: ${room.city}</p>
+                            <p>Room Type: ${room.roomType}</p>
+                            <p>Available Rooms: ${room.totalRooms - room.bookedRooms}</p>
+                            <p>Price: $${room.price}/night</p>
+                            ${
+                                room.image
+                                    ? `<img src="data:image/jpeg;base64,${room.image}" alt="Room Image"/>`
+                                    : '<p>No Image Available</p>'
+                            }
+                            <button onclick="selectRoom(${room.id})">Book Now</button>
+                        </div>
+                    `;
+                    roomResultsDiv.innerHTML += roomHtml;
+                });
+            }
+        }
+
+        async function fetchWeather(city) {
+            try {
+                const response = await fetch(`${WEATHER_API_URL}?q=${city}&appid=${WEATHER_API_KEY}`);
+                const data = await response.json();
+
+                if (data.weather && data.main) {
+                    const weatherInfo = `
+                        <p><strong>Weather in ${city}:</strong></p>
+                        <p>Temperature: ${(data.main.temp - 273.15).toFixed(2)}°C</p>
+                        <p>Conditions: ${data.weather[0].description}</p>
+                    `;
+                    document.getElementById('weatherMessage').innerHTML = weatherInfo;
+                } else {
+                    document.getElementById('weatherMessage').innerHTML = "<p>Weather information is not available for this city.</p>";
+                }
+            } catch (error) {
+                console.error("Error fetching weather data:", error);
+                document.getElementById('weatherMessage').innerHTML = "<p>Error fetching weather data.</p>";
+            }
+        }
+
+        async function searchRooms() {
+            const city = document.getElementById('city').value.trim().toLowerCase();
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+
+            let filteredRooms = availableRooms.filter((room) =>
+                city ? room.city.trim().toLowerCase() === city : true
+            );
+
+            displayRooms(filteredRooms);
+
+            if (city) {
+                fetchWeather(city);
+            }
+        }
+
+        function selectRoom(roomId) {
+            const room = availableRooms.find(r => r.id === roomId);
+
+            if (room && room.totalRooms - room.bookedRooms > 0) {
+                selectedRoom = room;
+                showBookingDetails(room);
+            } else {
+                alert('Sorry, no rooms available!');
+            }
+        }
+
+        function showBookingDetails(room) {
+            const startDate = new Date(document.getElementById("startDate").value);
+            const endDate = new Date(document.getElementById("endDate").value);
+            const nights = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)) || 1;
+
+            const totalPrice = nights * room.price;
+
+            document.getElementById('bookingPage').style.display = 'none';
+            document.getElementById('bookingDetailsPage').style.display = 'block';
+
+            const imageUrl = room.image ? `data:image/jpeg;base64,${room.image}` : 'https://via.placeholder.com/200';
+
+            const roomDetails = document.getElementById('roomDetails');
+            roomDetails.innerHTML = `
+                <img src="${imageUrl}" alt="Room Image" class="room-image" />
+                <h4>${room.roomType} Room</h4>
+                <p>City: ${room.city}</p>
+                <p>Price per night: $${room.price}</p>
+                <p>Total Price (${nights} night${nights > 1 ? 's' : ''}): $${totalPrice}</p>
+            `;
+        }
+        function confirmBooking() {
+            if (selectedRoom) {
+                alert(`Booking confirmed for the ${selectedRoom.roomType} room in ${selectedRoom.city}.`);
+
+                selectedRoom.bookedRooms++;
+
+                displayRooms(availableRooms);
+                goBack();
+            }
+        }
+
+        function goBack() {
+            document.getElementById('bookingPage').style.display = 'block';
+            document.getElementById('bookingDetailsPage').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

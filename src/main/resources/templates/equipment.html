@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equipment Selection</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+   <style>
+        :root {
+            --primary-color: #E53888; /* Vibrant pink */
+            --secondary-color: #6C63FF; /* Purple */
+            --accent-color: #FF6584; /* Coral */
+            --light-bg: #f9f7fe;
+            --dark-text: #2d3748;
+            --light-text: #f8f9fa;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            color: var(--dark-text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            transform: rotate(30deg);
+            z-index: 0;
+        }
+        
+        .header h1 {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 28px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .event-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            background-color: rgba(255,255,255,0.15);
+            padding: 15px;
+            border-radius: 8px;
+            backdrop-filter: blur(5px);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .label {
+            font-weight: bold;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .date-selection, .equipment-section, .selected-equipment {
+            background-color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+        
+        .date-selection:hover, .equipment-section:hover, .selected-equipment:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+        
+        .date-selection h2, .equipment-section h2, .selected-equipment h2 {
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            font-size: 22px;
+            font-weight: 600;
+        }
+        
+        .date-inputs {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .input-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark-text);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.2);
+        }
+        
+        .error-message {
+            color: #ff4757;
+            background-color: rgba(255, 71, 87, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            margin-top: 15px;
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .event-type-btn {
+            padding: 10px 18px;
+            background-color: #f0f0f0;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .event-type-btn.active {
+            background: linear-gradient(to right, var(--primary-color), var(--accent-color));
+            color: white;
+            box-shadow: 0 3px 10px rgba(229, 56, 136, 0.3);
+        }
+        
+        .equipment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        
+        .equipment-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+        
+        .equipment-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+        }
+        
+        .equipment-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.12);
+        }
+        
+        .equipment-card.selected {
+            border: 2px solid var(--primary-color);
+        }
+        
+        .equipment-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .equipment-card:hover img {
+            transform: scale(1.05);
+        }
+        
+        .card-body {
+            padding: 20px;
+        }
+        
+        .card-body h3 {
+            margin-bottom: 12px;
+            color: var(--primary-color);
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .price {
+            margin: 15px 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--secondary-color);
+        }
+        
+        .select-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(to right, var(--primary-color), var(--accent-color));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .select-btn:hover {
+            background: linear-gradient(to right, var(--accent-color), var(--primary-color));
+            box-shadow: 0 5px 15px rgba(229, 56, 136, 0.4);
+        }
+        
+        .selected-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .selected-item {
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .selected-item:hover {
+            border-color: var(--accent-color);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+        
+        .selected-item-image {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+        
+        .selected-item-header {
+            flex: 1;
+        }
+        
+        .selected-item-header strong {
+            color: var(--primary-color);
+            font-size: 16px;
+        }
+        
+        .no-equipment {
+            text-align: center;
+            color: #777;
+            padding: 30px;
+            font-size: 16px;
+        }
+        
+        .summary {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .total-cost {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .total-cost h3 {
+            font-weight: 600;
+            color: var(--dark-text);
+        }
+        
+        .amount {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .confirm-btn {
+            background: linear-gradient(to right, var(--secondary-color), #8a63ff);
+            color: white;
+        }
+        
+        .confirm-btn:hover {
+            background: linear-gradient(to right, #8a63ff, var(--secondary-color));
+            box-shadow: 0 5px 15px rgba(108, 99, 255, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .confirm-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        @media (max-width: 768px) {
+            .event-info {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .equipment-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .date-inputs {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .input-group {
+                width: 100%;
+            }
+            
+            .summary {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+        
+        /* Decorative elements */
+        .decorative-circle {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(108, 99, 255, 0.1) 0%, transparent 70%);
+            z-index: -1;
+        }
+        
+        .circle-1 {
+            top: -50px;
+            right: -50px;
+        }
+        
+        .circle-2 {
+            bottom: -80px;
+            left: -80px;
+            background: radial-gradient(circle, rgba(229, 56, 136, 0.1) 0%, transparent 70%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-calendar-alt"></i> Equipment Selection</h1>
+            <div class="event-info">
+                <div class="info-item">
+                    <span class="label">Hall Type:</span>
+                    <span id="hallTypeDisplay"></span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Location:</span>
+                    <span id="locationDisplay"></span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Price/Hour:</span>
+                    ₹<span id="pricePerHourDisplay"></span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Event Type:</span>
+                    <span id="eventTypeDisplay"></span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Available:</span>
+                    <span id="formattedDateRange"></span>
+                </div>
+            </div>
+        </header>
+
+        <div class="date-selection">
+            <h2>Select Event Dates</h2>
+            <div class="date-inputs">
+                <div class="input-group">
+                    <label for="startDate">Start Date:</label>
+                    <input type="date" id="startDate" class="form-control">
+                </div>
+                <div class="input-group">
+                    <label for="endDate">End Date:</label>
+                    <input type="date" id="endDate" class="form-control">
+                </div>
+            </div>
+            <div id="dateError" class="error-message"></div>
+        </div>
+
+        <div class="equipment-section">
+            <div class="section-header">
+                <h2>Available Equipment</h2>
+                <div id="eventTypeFilter" class="filter-buttons"></div>
+            </div>
+            
+            <div id="equipmentList" class="equipment-grid"></div>
+        </div>
+
+        <div class="selected-equipment">
+            <h2>Your Selected Equipment</h2>
+            <div id="selectedEquipmentList" class="selected-list"></div>
+            
+            <div class="summary">
+                <div class="total-cost">
+                    <h3>Total Estimated Cost:</h3>
+                    <div class="amount">₹<span id="totalCost">0.00</span></div>
+                </div>
+                <button id="confirmBtn" class="btn confirm-btn" disabled>
+                    <i class="fas fa-check-circle"></i> Confirm Booking
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced equipment data with actual images
+        let selectedEquipment = [];
+        let totalCost = 0;
+        let currentHallId = 0;
+        let pricePerHour = 0;
+        let availableFrom = '';
+        let availableTo = '';
+        let currentEventType = '';
+        let hallType = '';
+        let hallLocation = '';
+
+        // Equipment data with initial prices
+        const equipmentData = [
+            {
+                id: 1,
+                name: "Flower Decorations",
+                description: "Beautiful floral arrangements for your event",
+                basePrice: 0,
+                image: "https://wedjoin.com/wp-content/uploads/2020/01/decorate-wedding-mandap-flowers-beautiful-flower-decoration-ideas-wedding-day-1.jpg",
+                detailsPage: "flower-decorations",
+                eventTypes: ["wedding", "birthday"]
+            },
+            {
+                id: 2,
+                name: "Premium Sound System",
+                description: "High quality audio equipment with surround sound",
+                basePrice: 2000,
+                image: "https://img.freepik.com/free-photo/3d-music-related-scene_23-2151125082.jpg?t=st=1743656079~exp=1743659679~hmac=e8761c8299dc5e91e89c18c3d374c95990a31e57ca41b945507fdcb505c3d187&w=1380",
+                detailsPage: "premium-sound",
+                eventTypes: ["wedding", "conference", "concert"]
+            },
+            {
+                id: 3,
+                name: "Basic Sound System",
+                description: "Standard audio setup with microphones",
+                basePrice: 1000,
+                image: "https://img.freepik.com/free-photo/3d-music-related-scene_23-2151124846.jpg?t=st=1743656122~exp=1743659722~hmac=3e4212f959c1fb128188ea0b1e517404d0bb125b0f28e4edeac2b9c34020ea21&w=1380",
+                detailsPage: "basic-sound",
+                eventTypes: ["conference", "birthday"]
+            },
+            {
+                id: 4,
+                name: "Stage Lighting",
+                description: "Professional lighting with color effects",
+                basePrice: 500,
+                image: "https://img.freepik.com/free-vector/stage-lights-spotlight-beams-with-smoke-black-background_107791-5987.jpg?t=st=1743656160~exp=1743659760~hmac=7fb78e5f176756ebae038353e742a795483b4afa2fe505cdfea7bed1b602418b&w=1380",
+                detailsPage: "stage-lighting",
+                eventTypes: ["wedding", "concert"]
+            },
+            {
+                id: 5,
+                name: "Catering Services",
+                description: "Delicious buffet with various cuisine options",
+                basePrice: 0,
+                image: "https://img.freepik.com/free-photo/variety-premade-meals-supermarket-deli_60438-4016.jpg?t=st=1743656194~exp=1743659794~hmac=ffd086590dc09e08fe94f76bd26933ac9405d4730da1335189421bc1a8883185&w=1380",
+                detailsPage: "catering",
+                eventTypes: ["wedding", "conference", "birthday"]
+            },
+            {
+                id: 6,
+                name: "Projector & Screen",
+                description: "HD projector with 120\" retractable screen",
+                basePrice: 0,
+                image: "https://th.bing.com/th/id/OIP.v4IsLAUbtjOa9Vwokw7fTwHaHa?w=1000&h=1000&rs=1&pid=ImgDetMain",
+                detailsPage: "projector-screen",
+                eventTypes: ["conference"]
+            },
+            {
+                id: 7,
+                name: "Photo Booth",
+                description: "Fun booth with props and instant prints",
+                basePrice: 800,
+                image: "https://th.bing.com/th/id/OIP.EmhSxLlKuKZA6hBd7bNTgAHaHa?rs=1&pid=ImgDetMain",
+                detailsPage: "photo-booth",
+                eventTypes: ["wedding", "birthday"]
+            },
+            {
+                id: 10,
+                name: "DJ Services",
+                description: "Professional DJ with lighting effects",
+                basePrice: 0,
+                image: "https://img.freepik.com/free-photo/closeup-dj-working-blue-light_181624-18773.jpg?t=st=1743656337~exp=1743659937~hmac=05652349c6660d658dd212ee4606ccf523ffdcd032a77dafb13ade4238bd4cfc&w=1380",
+                detailsPage: "dj-services",
+                eventTypes: ["wedding", "birthday", "concert"]
+            },
+            {
+                id: 17,
+                name: "Laptop Rentals",
+                description: "Set of 10 laptops for workshop participants",
+                basePrice: 0,
+                image: "https://th.bing.com/th/id/OIP._gMAQsYeCpl7NWvRVz_E2gHaE8?rs=1&pid=ImgDetMain",
+                detailsPage: "laptop-rentals",
+                eventTypes: ["workshop"]
+            },
+            
+        ];
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get values from URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            
+            // Initialize selectedEquipment properly with image paths
+            try {
+                const storedEquipment = sessionStorage.getItem('selectedEquipment');
+                if (storedEquipment) {
+                    selectedEquipment = JSON.parse(storedEquipment);
+                    // Ensure saved items have image paths
+                    selectedEquipment = selectedEquipment.map(item => {
+                        const original = equipmentData.find(e => e.id === item.id) || {};
+                        return {
+                            ...original,  // Get all original properties
+                            ...item,     // Override with saved properties
+                            image: item.image || original.image  // Ensure image is preserved
+                        };
+                    });
+                } else {
+                    selectedEquipment = [];
+                }
+            } catch (e) {
+                console.error('Error parsing session storage:', e);
+                selectedEquipment = [];
+            }
+            
+            currentHallId = parseInt(urlParams.get('id')) || 0;
+            hallType = urlParams.get('hallType') || 'Grand Ballroom';
+            hallLocation = urlParams.get('location') || 'Main Venue';
+            pricePerHour = parseFloat(urlParams.get('pricePerHour')) || 100;
+            availableFrom = urlParams.get('availableFrom') || new Date().toISOString().split('T')[0];
+            availableTo = urlParams.get('availableTo') || new Date(Date.now() + 30*24*60*60*1000).toISOString().split('T')[0];
+            
+            // Determine event type based on hall type
+            currentEventType = determineEventType(hallType);
+
+            // Display basic information
+            document.getElementById('hallTypeDisplay').textContent = hallType;
+            document.getElementById('locationDisplay').textContent = hallLocation;
+            document.getElementById('pricePerHourDisplay').textContent = pricePerHour.toFixed(2);
+            document.getElementById('eventTypeDisplay').textContent = formatEventType(currentEventType);
+            document.getElementById('formattedDateRange').textContent = 
+                `${formatDate(availableFrom)} - ${formatDate(availableTo)}`;
+
+            // Set up date inputs
+            const startDateInput = document.getElementById('startDate');
+            const endDateInput = document.getElementById('endDate');
+
+            // Set date constraints
+            startDateInput.min = availableFrom;
+            startDateInput.max = availableTo;
+            endDateInput.min = availableFrom;
+            endDateInput.max = availableTo;
+
+            // Set default values
+            startDateInput.value = availableFrom;
+            endDateInput.value = availableTo;
+
+            // Add event listeners for date validation
+            startDateInput.addEventListener('change', function() {
+                endDateInput.min = this.value;
+                validateDates();
+                calculateTotalCost();
+            });
+
+            endDateInput.addEventListener('change', function() {
+                validateDates();
+                calculateTotalCost();
+            });
+
+            // Set up event type filter buttons
+            setupEventTypeFilter(currentEventType);
+
+            // Load equipment
+            filterEquipmentByEventType('all');
+
+            // Load selected equipment
+            loadSelectedEquipment();
+
+            // Confirm button handler
+            document.getElementById('confirmBtn').addEventListener('click', confirmBooking);
+            
+            // Check for updated equipment from details pages
+            if (urlParams.get('updated') === 'true' && urlParams.get('equipmentId') && urlParams.get('newPrice')) {
+                const equipmentId = parseInt(urlParams.get('equipmentId'));
+                const newPrice = parseFloat(urlParams.get('newPrice'));
+                
+                // Update the selectedEquipment array
+                const equipmentIndex = selectedEquipment.findIndex(item => item.id === equipmentId);
+                if (equipmentIndex !== -1) {
+                    selectedEquipment[equipmentIndex].basePrice = newPrice;
+                    sessionStorage.setItem('selectedEquipment', JSON.stringify(selectedEquipment));
+                    loadSelectedEquipment(); // Refresh the display
+                }
+            }
+        });
+
+        function determineEventType(hallType) {
+            const lowerHallType = hallType.toLowerCase();
+            
+            if (lowerHallType.includes('familyfunction')) return 'familyfunction';
+            if (lowerHallType.includes('workshop')) return 'workshop';
+            if (lowerHallType.includes('wedding') || lowerHallType.includes('marriage')) return 'wedding';
+            if (lowerHallType.includes('conference') || lowerHallType.includes('meeting') || lowerHallType.includes('business')) return 'conference';
+            if (lowerHallType.includes('birthday') || lowerHallType.includes('party')) return 'birthday';
+            if (lowerHallType.includes('concert') || lowerHallType.includes('music') || lowerHallType.includes('stage')) return 'concert';
+            return lowerHallType;
+        }
+
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('en-US', options);
+        }
+
+        function formatEventType(type) {
+            return type.charAt(0).toUpperCase() + type.slice(1).replace('-', ' ');
+        }
+
+        function setupEventTypeFilter(eventType) {
+            const filterContainer = document.getElementById('eventTypeFilter');
+            filterContainer.innerHTML = '';
+            
+            addFilterButton(filterContainer, 'all', 'All Equipment');
+            
+            const displayName = formatEventType(eventType);
+            addFilterButton(filterContainer, eventType, displayName);
+            
+            
+        }
+
+        function addFilterButton(container, eventType, buttonText) {
+            const button = document.createElement('button');
+            button.className = 'event-type-btn' + (eventType === 'all' ? ' active' : '');
+            button.setAttribute('data-event-type', eventType);
+            button.textContent = buttonText;
+            button.addEventListener('click', function() {
+                document.querySelectorAll('.event-type-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                filterEquipmentByEventType(eventType);
+            });
+            container.appendChild(button);
+        }
+
+        function filterEquipmentByEventType(eventType) {
+            const equipmentList = document.getElementById('equipmentList');
+            equipmentList.innerHTML = '';
+            
+            let filteredEquipment = eventType === 'all' ? equipmentData : 
+                equipmentData.filter(item => item.eventTypes.includes(eventType));
+            
+            filteredEquipment.forEach(equipment => {
+                const selectedItem = selectedEquipment.find(item => item.id === equipment.id);
+                const isSelected = !!selectedItem;
+                
+                // Merge with selected item data if exists
+                const displayItem = isSelected ? 
+                    { ...equipment, ...selectedItem } : equipment;
+                
+                const imagePath = displayItem.image || equipment.image || 'images/default-equipment.jpg';
+
+                const card = document.createElement('div');
+                card.className = 'equipment-card' + (isSelected ? ' selected' : '');
+                card.dataset.id = equipment.id;
+                
+                // Special handling for different equipment types
+                let detailsHtml = '';
+                if (equipment.id === 1 && isSelected) { // Flower Decorations
+                    detailsHtml = `<p>${displayItem.arrangementType || 'Standard'} Arrangement</p>`;
+                } 
+                else if (equipment.id === 5 && isSelected) { // Catering
+                    detailsHtml = `
+                        <p>${displayItem.menuType || 'Standard'} Menu</p>
+                        <p>For ${displayItem.peopleCount || 50} people</p>
+                    `;
+                }
+                else if (equipment.id === 6 && isSelected) { // Projector
+                    detailsHtml = `<p>${displayItem.screenSize || 120}" Screen</p>`;
+                }
+                else if (equipment.id === 7 && isSelected) { // Photo Booth
+                    detailsHtml = `<p>${displayItem.package || 'Basic'} Package</p>`;
+                }
+                else if (equipment.id === 10 && isSelected) { // DJ Services
+                    detailsHtml = `<p>${displayItem.duration || 4} hours</p>`;
+                }
+                else if (equipment.id === 17 && isSelected) { // Laptop Rentals
+                    detailsHtml = `
+                        <p>${displayItem.laptopCount || 10} laptops</p>
+                        <p>${displayItem.rentalDays || 1} day rental</p>
+                    `;
+                }
+                else if (equipment.id === 19 && isSelected) { // Buffet Stations
+                    detailsHtml = `<p>${displayItem.stationCount || 2} serving stations</p>`;
+                }
+                
+                card.innerHTML = `
+                    <img src="${imagePath}" alt="${equipment.name}" 
+                         onerror="this.src='images/default-equipment.jpg'">
+                    <div class="card-body">
+                        <h3>${equipment.name}</h3>
+                        <p>${equipment.description}</p>
+                        ${detailsHtml}
+                        <p class="price"><strong>Total Price: ₹${displayItem.basePrice ? displayItem.basePrice.toFixed(2) : '0.00'}</strong></p>
+                        <button class="select-btn" data-id="${equipment.id}" 
+                                data-type="${equipment.detailsPage}">
+                            <i class="fas ${isSelected ? 'fa-edit' : 'fa-cog'}"></i> 
+                            ${isSelected ? 'Update' : 'Customize'}
+                        </button>
+                    </div>
+                `;
+                
+                card.querySelector('.select-btn').addEventListener('click', function() {
+                    const equipmentId = parseInt(this.dataset.id);
+                    const equipmentType = this.dataset.type;
+                    
+                    if (!equipmentType) {
+                        console.error('Missing details page for equipment:', equipmentId);
+                        alert('Configuration error: This equipment cannot be customized.');
+                        return;
+                    }
+
+                    const params = new URLSearchParams();
+                    params.append('hallId', currentHallId);
+                    params.append('hallType', hallType);
+                    params.append('location', hallLocation);
+                    params.append('pricePerHour', pricePerHour);
+                    params.append('availableFrom', availableFrom);
+                    params.append('availableTo', availableTo);
+                    
+                    if (isSelected && displayItem.basePrice) {
+                        params.append('currentPrice', displayItem.basePrice);
+                    }
+
+                    window.location.href = `/event-halls/equipment/${equipmentType}?${params.toString()}`;
+                });
+                
+                equipmentList.appendChild(card);
+            });
+        }
+        function loadSelectedEquipment() {
+            const selectedList = document.getElementById('selectedEquipmentList');
+            
+            if (selectedEquipment.length === 0) {
+                selectedList.innerHTML = '<p class="no-equipment">No equipment selected yet</p>';
+                document.getElementById('confirmBtn').disabled = true;
+                return;
+            }
+            
+            selectedList.innerHTML = '';
+            
+            selectedEquipment.forEach(item => {
+                const fullItem = { 
+                    ...equipmentData.find(e => e.id === item.id) || {}, 
+                    ...item 
+                };
+                
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'selected-item';
+                
+                itemDiv.innerHTML = `
+                    <div class="selected-item-header">
+                        <img src="${fullItem.image || 'images/default-equipment.jpg'}" 
+                             alt="${fullItem.name}" class="selected-item-image">
+                        <div>
+                            <strong>${fullItem.name}</strong>
+                            <div>Total Price: ₹${fullItem.basePrice.toFixed(2)}</div>
+                        </div>
+                    </div>
+                `;
+                
+                selectedList.appendChild(itemDiv);
+            });
+            
+            document.getElementById('confirmBtn').disabled = selectedEquipment.length === 0;
+            calculateTotalCost();
+        }
+        function calculateTotalCost() {
+            const hallCost = calculateHallCost();
+            let equipmentCost = selectedEquipment.reduce((sum, item) => sum + (item.basePrice || 0), 0);
+            
+            totalCost = hallCost + equipmentCost;
+            document.getElementById('totalCost').textContent = totalCost.toFixed(2);
+        }
+        async function saveEquipment(equipmentData) {
+            try {
+                const response = await fetch('/event-halls/save-equipment', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        equipment: equipmentData,
+                        hallId: currentHallId,
+                        hallType: hallType,
+                        location: hallLocation,
+                        pricePerHour: pricePerHour,
+                        availableFrom: availableFrom,
+                        availableTo: availableTo
+                    })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    window.location.href = result.redirectUrl;
+                } else {
+                    alert('Error saving equipment: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to save equipment');
+            }
+        }
+        function calculateHallCost() {
+            if (!validateDates()) return 0;
+            
+            const startDate = new Date(document.getElementById('startDate').value);
+            const endDate = new Date(document.getElementById('endDate').value);
+            
+            // Calculate difference in days and add 1 to include both start and end dates
+            const timeDiff = endDate - startDate;
+            const daysDiff = Math.ceil(timeDiff / (1000 * 60 * 60 * 24)) + 1;
+            const hours = daysDiff * 24; // Assuming full day bookings
+            
+            return hours * pricePerHour;
+        }
+
+        function validateDates() {
+            const startDateInput = document.getElementById('startDate');
+            const endDateInput = document.getElementById('endDate');
+            const errorElement = document.getElementById('dateError');
+            
+            errorElement.textContent = '';
+            errorElement.style.display = 'none';
+            
+            const startDate = new Date(startDateInput.value);
+            const endDate = new Date(endDateInput.value);
+            const minDate = new Date(availableFrom);
+            const maxDate = new Date(availableTo);
+            
+            if (!startDateInput.value || !endDateInput.value) {
+                showError('Please select both start and end dates');
+                return false;
+            }
+            
+            if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+                showError('Invalid date format');
+                return false;
+            }
+            
+            if (startDate < minDate) {
+                showError(`Start date cannot be before ${formatDate(availableFrom)}`);
+                return false;
+            }
+            
+            if (endDate > maxDate) {
+                showError(`End date cannot be after ${formatDate(availableTo)}`);
+                return false;
+            }
+            
+            if (startDate > endDate) {
+                showError('End date must be after start date');
+                return false;
+            }
+            
+            return true;
+        }
+
+        function showError(message) {
+            const errorElement = document.getElementById('dateError');
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+        }
+        function confirmBooking() {
+            if (!validateDates()) return;
+            
+            if (selectedEquipment.length === 0) {
+                showError('Please select at least one equipment item');
+                return;
+            }
+            
+            const bookingData = {
+                hallId: currentHallId,
+                hallType: hallType,
+                eventType: currentEventType,
+                location: hallLocation,
+                startDate: document.getElementById('startDate').value,
+                endDate: document.getElementById('endDate').value,
+                pricePerHour: pricePerHour,
+                totalCost: totalCost,
+                selectedEquipment: selectedEquipment
+            };
+            
+            // Store booking data in sessionStorage
+            sessionStorage.setItem('bookingData', JSON.stringify(bookingData));
+            
+            // Redirect to confirmation page without expecting an ID parameter
+            window.location.href = '/confirmation';
+        }
+    </script>
+</body>
+</html>

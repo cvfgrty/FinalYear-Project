@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DJ Services Customization</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .container {
+            max-width: 800px;
+        }
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+            border: none;
+        }
+        .card-header {
+            background-color: #6c5ce7;
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            padding: 1.5rem;
+        }
+        .option-card {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .option-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .option-card.selected {
+            border-color: #6c5ce7;
+            background-color: rgba(108, 92, 231, 0.05);
+        }
+        .option-card img {
+            height: 180px;
+            object-fit: cover;
+        }
+        .total-price {
+            background-color: #f3f4f9;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        #saveBtn {
+            min-width: 150px;
+        }
+        @keyframes bounceIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+        .form-control, .form-select {
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid #ced4da;
+        }
+        .form-label {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+<div class="container py-4">
+    <div class="card">
+        <div class="card-header text-center">
+            <h2 class="mb-0">DJ Services Customization</h2>
+        </div>
+        <div class="card-body">
+            <div class="mb-4">
+                <h4 class="text-center mb-4">Select Equipment Level</h4>
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <div class="option-card p-3 text-center" 
+                             data-package="basic" 
+                             data-rate="1000"
+                             onclick="selectPackage(this, 1000)">
+                            <img src="https://img.freepik.com/free-photo/3d-music-related-scene_23-2151124846.jpg" 
+                                 class="img-fluid rounded mb-3" 
+                                 alt="Basic DJ Equipment">
+                            <h4>Basic Package</h4>
+                            <p>Standard sound system with basic lighting</p>
+                            <div class="price">₹1000/hour</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <div class="option-card p-3 text-center" 
+                             data-package="premium" 
+                             data-rate="2000"
+                             onclick="selectPackage(this, 2000)">
+                            <img src="https://img.freepik.com/free-photo/3d-music-related-scene_23-2151125082.jpg" 
+                                 class="img-fluid rounded mb-3" 
+                                 alt="Premium DJ Equipment">
+                            <h4>Premium Package</h4>
+                            <p>High-end sound system with laser lights</p>
+                            <div class="price">₹2000/hour</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Duration (hours):</label>
+                <input type="number" id="duration" min="1" max="8" value="4" class="form-control">
+            </div>
+            
+            <div class="total-price text-center">
+                <h4>Total Price: ₹<span id="totalPrice">4000.00</span></h4>
+            </div>
+            
+            <div class="d-flex justify-content-center mt-4">
+                <button id="saveBtn" class="btn btn-primary btn-lg me-3">
+                    <i class="fas fa-save me-2"></i> Save Selection
+                </button>
+                <a id="cancelBtn" class="btn btn-outline-secondary btn-lg">
+                    <i class="fas fa-times me-2"></i> Cancel
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Initialize with URL parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    const hallId = urlParams.get('hallId') || 0;
+    const hallType = urlParams.get('hallType') || '';
+    const eventLocation = urlParams.get('location') || '';
+    const pricePerHour = parseFloat(urlParams.get('pricePerHour')) || 0;
+    const availableFrom = urlParams.get('availableFrom') || '';
+    const availableTo = urlParams.get('availableTo') || '';
+    
+    let selectedPackage = null;
+    let selectedRate = 0;
+
+    function selectPackage(element, rate) {
+        document.querySelectorAll('.option-card').forEach(card => {
+            card.classList.remove('selected');
+        });
+        element.classList.add('selected');
+        selectedPackage = element.dataset.package;
+        selectedRate = rate;
+        updateTotalPrice();
+        
+        // Add animation to selected card
+        element.style.animation = 'bounceIn 0.5s';
+        setTimeout(() => {
+            element.style.animation = '';
+        }, 500);
+    }
+
+    function calculateTotal() {
+        const duration = parseInt(document.getElementById('duration').value) || 4;
+        const total = duration * selectedRate;
+        const totalElement = document.getElementById('totalPrice');
+        
+        // Animate price change
+        totalElement.style.transform = 'scale(1.2)';
+        totalElement.style.color = '#6c5ce7';
+        setTimeout(() => {
+            totalElement.textContent = total.toFixed(2);
+            totalElement.style.transform = 'scale(1)';
+            totalElement.style.color = '';
+        }, 300);
+        
+        return total;
+    }
+
+    document.getElementById('saveBtn').addEventListener('click', function() {
+        if (!selectedPackage) {
+            // Shake animation when no package selected
+            const packages = document.querySelectorAll('.option-card');
+            packages.forEach(pkg => {
+                pkg.style.animation = 'shake 0.5s';
+                setTimeout(() => {
+                    pkg.style.animation = '';
+                }, 500);
+            });
+            
+            // Create shake animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes shake {
+                    0%, 100% { transform: translateX(0); }
+                    20%, 60% { transform: translateX(-5px); }
+                    40%, 80% { transform: translateX(5px); }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            alert('Please select a DJ package');
+            return;
+        }
+
+        const totalPrice = calculateTotal();
+        const duration = document.getElementById('duration').value;
+        const packageText = selectedPackage === 'basic' ? 'Basic' : 'Premium';
+        
+        const djData = {
+            id: 10,
+            name: "DJ Services",
+            description: `${packageText} package with ${duration} hours service`,
+            basePrice: totalPrice,
+            image: document.querySelector(`.option-card[data-package="${selectedPackage}"] img`).src,
+            detailsPage: "dj-services",
+            package: selectedPackage,
+            duration: duration,
+            ratePerHour: selectedRate,
+            hallId: hallId,
+            hallType: hallType,
+            location: eventLocation,
+            pricePerHour: pricePerHour,
+            availableFrom: availableFrom,
+            availableTo: availableTo
+        };
+
+        // Update session storage
+        let selectedEquipment = JSON.parse(sessionStorage.getItem('selectedEquipment') || '[]');
+        selectedEquipment = selectedEquipment.filter(item => item.id !== 10);
+        selectedEquipment.push(djData);
+        sessionStorage.setItem('selectedEquipment', JSON.stringify(selectedEquipment));
+
+        // Add success animation before redirect
+        document.getElementById('saveBtn').innerHTML = '<i class="fas fa-check me-2"></i> Saved!';
+        document.getElementById('saveBtn').classList.remove('btn-primary');
+        document.getElementById('saveBtn').classList.add('btn-success');
+        
+        setTimeout(() => {
+            // Redirect back
+            const params = new URLSearchParams();
+            params.append('id', hallId);
+            params.append('hallType', hallType);
+            params.append('location', eventLocation);
+            params.append('pricePerHour', pricePerHour);
+            params.append('availableFrom', availableFrom);
+            params.append('availableTo', availableTo);
+            params.append('updated', 'true');
+            params.append('equipmentId', '10');
+            params.append('newPrice', totalPrice);
+            
+            window.location.href = `/event-halls/equipment?${params.toString()}`;
+        }, 800);
+    });
+
+    document.getElementById('cancelBtn').addEventListener('click', function() {
+        this.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Going Back...';
+        setTimeout(() => {
+            window.history.back();
+        }, 500);
+    });
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', function() {
+        // Select basic package by default
+        const basicPackage = document.querySelector('.option-card[data-package="basic"]');
+        if (basicPackage) {
+            selectPackage(basicPackage, 1000);
+        }
+        
+        document.getElementById('duration').addEventListener('change', calculateTotal);
+    });
+</script>
+</body>
+</html>

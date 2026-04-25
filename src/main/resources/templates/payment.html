@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Page</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Include jsPDF library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #E53888; /* Vibrant pink */
+            --secondary-color: #6C63FF; /* Purple */
+            --accent-color: #FF6584; /* Coral */
+            --light-bg: #f9f7fe;
+            --dark-text: #2d3748;
+            --light-text: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: var(--light-bg);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        h1 {
+            color: var(--dark-text);
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        .payment-details, .discount-info, .final-cost {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f9f9f9;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            animation: slideIn 0.5s ease-in-out;
+        }
+
+        .discount-info {
+            background: #f0e8ff;
+            border-left: 5px solid var(--secondary-color);
+        }
+
+        .final-cost {
+            background: #ffe8f0;
+            border-left: 5px solid var(--accent-color);
+        }
+
+        .pay-button {
+            background: var(--primary-color);
+            color: #fff;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.3s ease;
+            box-shadow: 0 5px 15px rgba(229, 56, 136, 0.3);
+            margin: 10px;
+        }
+
+        .pay-button:hover {
+            background: #d42a7a;
+            transform: translateY(-2px);
+        }
+
+        /* Receipt styles */
+        #receiptContainer {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .receipt-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .receipt-table th, .receipt-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .receipt-table th {
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+        }
+
+        .receipt-buttons {
+            margin-top: 20px;
+        }
+
+        .download-btn {
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 10px;
+            transition: background 0.3s ease;
+        }
+
+        .download-btn:hover {
+            background: #5a52e6;
+        }
+
+        .home-btn {
+            background: var(--dark-text);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .home-btn:hover {
+            background: #1a202c;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Icons */
+        .icon {
+            margin-right: 8px;
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="paymentForm">
+            <h1>Payment Page</h1>
+            <div class="payment-details">
+                <p><i class="fas fa-calendar-alt icon"></i>Event Type: <span th:text="${eventType}"></span></p>
+                <p><i class="fas fa-dollar-sign icon"></i>Total Cost (Before Discount): $<span th:text="${totalCost}"></span></p>
+            </div>
+            <div class="discount-info">
+                <p th:if="${discountPercentage > 0}">
+                    <i class="fas fa-tag icon"></i>You have a <span th:text="${discountPercentage}"></span>% discount!
+                    <br>
+                    <i class="fas fa-money-bill-wave icon"></i>Discount Amount: $<span th:text="${discountAmount}"></span>
+                </p>
+                <p th:unless="${discountPercentage > 0}">
+                    <i class="fas fa-times-circle icon"></i>No discount available for this event type.
+                </p>
+            </div>
+            <div class="final-cost">
+                <p><i class="fas fa-wallet icon"></i>Final Amount to Pay: $<span th:text="${finalAmount}"></span></p>
+            </div>
+            <button class="pay-button" onclick="processPayment()">Pay Now <i class="fas fa-arrow-right"></i></button>
+
+            <!-- Hidden elements to store values -->
+            <span id="eventTypeValue" th:text="${eventType}" style="display: none;"></span>
+            <span id="totalCostValue" th:text="${totalCost}" style="display: none;"></span>
+            <span id="finalAmountValue" th:text="${finalAmount}" style="display: none;"></span>
+            <span id="discountPercentageValue" th:text="${discountPercentage}" style="display: none;"></span>
+        </div>
+
+        <!-- Receipt Section -->
+        <div id="receiptContainer">
+            <h2>Payment Receipt</h2>
+            <table class="receipt-table">
+                <thead>
+                    <tr>
+                        <th>Field</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Event Type</td>
+                        <td id="receiptEventType"></td>
+                    </tr>
+                    <tr>
+                        <td>Original Cost</td>
+                        <td id="receiptOriginalCost"></td>
+                    </tr>
+                    <tr>
+                        <td>Discount Applied</td>
+                        <td id="receiptDiscount"></td>
+                    </tr>
+                    <tr>
+                        <td>Final Amount Paid</td>
+                        <td id="receiptFinalAmount"></td>
+                    </tr>
+                    <tr>
+                        <td>Transaction Date</td>
+                        <td id="receiptDate"></td>
+                    </tr>
+                    <tr>
+                        <td>Transaction ID</td>
+                        <td id="receiptTransactionId"></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="receipt-buttons">
+                <button class="download-btn" onclick="downloadReceipt()">
+                    <i class="fas fa-download"></i> Download PDF
+                </button>
+                <button class="home-btn" onclick="goHome()">
+                    <i class="fas fa-home"></i> Go Home
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Generate a random transaction ID
+        function generateTransactionId() {
+            return 'TXN-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+        }
+
+        function processPayment() {
+            // Get the values from the hidden elements
+            const eventType = document.getElementById('eventTypeValue').textContent;
+            const totalCost = document.getElementById('totalCostValue').textContent;
+            const finalAmount = document.getElementById('finalAmountValue').textContent;
+            const discountPercentage = document.getElementById('discountPercentageValue').textContent;
+            
+            // Generate transaction details
+            const transactionId = generateTransactionId();
+            const transactionDate = new Date().toLocaleString();
+
+            // Display the receipt
+            document.getElementById('receiptContainer').style.display = 'block';
+            document.getElementById('paymentForm').style.display = 'none';
+            
+            // Populate receipt details
+            document.getElementById('receiptEventType').textContent = eventType;
+            document.getElementById('receiptOriginalCost').textContent = '$' + totalCost;
+            document.getElementById('receiptDiscount').textContent = discountPercentage + '% ($' + (totalCost - finalAmount).toFixed(2) + ')';
+            document.getElementById('receiptFinalAmount').textContent = '$' + finalAmount;
+            document.getElementById('receiptDate').textContent = transactionDate;
+            document.getElementById('receiptTransactionId').textContent = transactionId;
+
+            // You can also send this data to your backend here if needed
+            // sendPaymentToBackend(eventType, totalCost, finalAmount, transactionId);
+        }
+
+        function downloadReceipt() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            // Title and Subtitle
+            doc.setFontSize(20);
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(229, 56, 136); // Primary color
+            doc.text('Payment Receipt', 105, 20, { align: 'center' });
+            doc.setFontSize(14);
+            doc.setTextColor(108, 99, 255); // Secondary color
+            doc.text('Thank you for your payment!', 105, 30, { align: 'center' });
+
+            // Receipt Content
+            const receiptData = [
+                ['Field', 'Details'],
+                ['Event Type', document.getElementById('receiptEventType').textContent],
+                ['Original Cost', document.getElementById('receiptOriginalCost').textContent],
+                ['Discount Applied', document.getElementById('receiptDiscount').textContent],
+                ['Final Amount Paid', document.getElementById('receiptFinalAmount').textContent],
+                ['Transaction Date', document.getElementById('receiptDate').textContent],
+                ['Transaction ID', document.getElementById('receiptTransactionId').textContent]
+            ];
+
+            // Add Table with Styling
+            doc.autoTable({
+                head: [receiptData[0]],
+                body: receiptData.slice(1),
+                margin: { top: 40 },
+                styles: {
+                    font: 'helvetica',
+                    fontSize: 12,
+                    cellPadding: 4,
+                    lineWidth: 0.2,
+                    lineColor: [0, 0, 0],
+                    cellWidth: 'auto',
+                    halign: 'center',
+                    valign: 'middle'
+                },
+                headStyles: {
+                    fillColor: [249, 247, 254], // light-bg
+                    textColor: [45, 55, 72], // dark-text
+                    fontSize: 14,
+                    fontStyle: 'bold'
+                },
+                bodyStyles: {
+                    fillColor: [255, 255, 255]
+                },
+                alternateRowStyles: {
+                    fillColor: [245, 245, 245]
+                }
+            });
+
+            // Save the PDF
+            doc.save('payment_receipt.pdf');
+        }
+
+        function goHome() {
+            window.location.href = '/';
+        }
+
+        // Optional: Function to send payment data to backend
+        function sendPaymentToBackend(eventType, totalCost, finalAmount, transactionId) {
+            fetch('/event-halls/process-payment', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    eventType: eventType,
+                    totalCost: totalCost,
+                    finalAmount: finalAmount,
+                    transactionId: transactionId,
+                    paymentDate: new Date().toISOString()
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('Payment recorded:', data);
+            })
+            .catch(error => {
+                console.error('Error recording payment:', error);
+            });
+        }
+    </script>
+</body>
+</html>

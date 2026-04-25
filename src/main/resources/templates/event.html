@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Hall Booking</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #E53888; /* Vibrant pink */
+            --secondary-color: #6C63FF; /* Purple */
+            --accent-color: #FF6584; /* Coral */
+            --light-bg: #f9f7fe;
+            --dark-text: #2d3748;
+            --light-text: #f8f9fa;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+        }
+
+        .a {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header Styles */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .company-name {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-color);
+            letter-spacing: 1px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .user-dropdown {
+            position: relative;
+        }
+
+        .user-icon {
+            cursor: pointer;
+            font-size: 28px;
+            color: var(--primary-color);
+            transition: transform 0.3s ease;
+        }
+
+        .user-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background-color: white;
+            min-width: 200px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            z-index: 100;
+            overflow: hidden;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dropdown-content a {
+            color: var(--dark-text);
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            transition: all 0.3s ease;
+        }
+
+        .dropdown-content a:hover {
+            background-color: var(--primary-color);
+            color: white;
+            padding-left: 20px;
+        }
+
+        .dropdown-content a i {
+            margin-right: 10px;
+        }
+
+        /* Search Container */
+        .search-container {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .search-container:hover {
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+
+        .search-container label {
+            margin-right: 8px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .search-container input[type="date"],
+        .search-container select {
+            padding: 10px 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            background-color: rgba(255,255,255,0.9);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .search-container input[type="date"]:focus,
+        .search-container select:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255,255,255,0.3);
+        }
+
+        .search-container button {
+            padding: 10px 20px;
+            background-color: white;
+            color: var(--primary-color);
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .search-container button:hover {
+            background-color: var(--accent-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        /* Hall Cards */
+        #hallResults {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            padding: 10px;
+        }
+
+        .hall-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .hall-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+
+        .hall-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .hall-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .hall-card:hover img {
+            transform: scale(1.05);
+        }
+
+        .hall-content {
+            padding: 20px;
+        }
+
+        .hall-card h4 {
+            margin: 0 0 10px;
+            color: var(--primary-color);
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .hall-card p {
+            margin: 8px 0;
+            font-size: 14px;
+            color: var(--dark-text);
+        }
+
+        .hall-card .price {
+            font-weight: 700;
+            color: var(--secondary-color);
+            font-size: 18px;
+        }
+
+        .hall-card .availability {
+            display: flex;
+            align-items: center;
+            margin: 12px 0;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .hall-card .availability i {
+            margin-right: 8px;
+            color: var(--accent-color);
+        }
+
+        .hall-card button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(to right, var(--primary-color), var(--accent-color));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .hall-card button:hover {
+            background: linear-gradient(to right, var(--accent-color), var(--primary-color));
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        /* Weather Container */
+        .weather-container {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 40px auto;
+            text-align: center;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            color: white;
+            transition: all 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .weather-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+            transform: rotate(30deg);
+            animation: shine 3s infinite linear;
+        }
+
+        @keyframes shine {
+            from { transform: translateX(-100%) rotate(30deg); }
+            to { transform: translateX(100%) rotate(30deg); }
+        }
+
+        .weather-container:hover {
+            transform: scale(1.02);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+
+        .weather-container p {
+            font-size: 1.2rem;
+            margin: 10px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* No Results Message */
+        #hallResults > p {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px;
+            font-size: 18px;
+            color: #666;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .search-container {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 15px;
+            }
+            
+            .search-container > div {
+                display: flex;
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            #hallResults {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animation Classes */
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .slide-up {
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Pulse Animation for Loading */
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+
+        .loading {
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+        body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+        min-height: 100vh;
+    }
+
+    .a {
+        background-color: rgba(255, 255, 255, 0.9);
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        margin: 20px auto;
+        padding: 30px;
+        max-width: 1400px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .a::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle at center, rgba(230, 56, 136, 0.1) 0%, transparent 70%);
+        z-index: -1;
+    }
+
+    .a::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle at center, rgba(108, 99, 255, 0.1) 0%, transparent 70%);
+        z-index: -1;
+    }
+
+    /* Update your hall cards to stand out more */
+    .hall-card {
+        background: white;
+        border: none;
+        box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    /* Update search container to match new theme */
+    .search-container {
+        background: linear-gradient(135deg, rgba(230, 56, 136, 0.9) 0%, rgba(108, 99, 255, 0.9) 100%);
+        backdrop-filter: blur(5px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    </style>
+</head>
+<body>
+    <div class="a">
+        <div class="header">
+            <div class="company-name">
+                Celebria
+            </div>
+            <div class="user-dropdown">
+                <div class="user-icon" onclick="toggleDropdown()">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <div id="dropdownMenu" class="dropdown-content">
+                    <a href="/event-halls/bookings"><i class="fas fa-calendar-alt"></i> My Bookings</a>
+                    <a href="/home" class="logout" onclick="handleLogout(event)">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="search-container slide-up">
+            <div>
+                <label for="startDate">Start Date:</label>
+                <input type="date" id="startDate" name="startDate" />
+            </div>
+            <div>
+                <label for="endDate">End Date:</label>
+                <input type="date" id="endDate" name="endDate" />
+            </div>
+            <div>
+                <label for="city">Location:</label>
+                <select id="city" name="city">
+                    <option value="">All Locations</option>
+                    <option value="Kakinada">Kakinada</option>
+                    <option value="Rajamandry">Rajamandry</option>
+                    <option value="Samalkot">Samalkot</option>
+                    <option value="Peddapuram">Peddapuram</option>
+                </select>
+            </div>
+            <button onclick="searchHalls()">
+                <i class="fas fa-search"></i> Search Halls
+            </button>
+        </div>
+
+        <div id="weatherMessage" class="weather-container fade-in">
+            <p>Welcome to BookAnEventHall!</p>
+            <p>Find the perfect venue for your special occasion!</p>
+        </div>
+
+        <div id="hallResults" class="fade-in">
+            <!-- Halls will be loaded here -->
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = "http://localhost:8005/event-halls";
+        const WEATHER_API_KEY = '7c46122a5053bfaea751c6c3354e14d9';
+        const WEATHER_API_URL = "https://api.openweathermap.org/data/2.5/weather";
+        let availableHalls = [];
+
+        function getQueryParam(param) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(param);
+        }
+
+        async function fetchAndDisplayHalls() {
+            const hallResultsDiv = document.getElementById('hallResults');
+            hallResultsDiv.innerHTML = '<p class="loading">Loading event halls...</p>';
+            
+            const category = getQueryParam('category');
+            try {
+                const response = await fetch(`${API_BASE_URL}/eventhalls`);
+                if (!response.ok) throw new Error("Failed to fetch event hall data");
+                availableHalls = await response.json();
+                
+                // Format dates for display
+                availableHalls.forEach(hall => {
+                    hall.formattedFrom = formatDateForDisplay(hall.availableFrom);
+                    hall.formattedTo = formatDateForDisplay(hall.availableTo);
+                });
+                
+                let filteredHalls = availableHalls;
+                if (category) {
+                    filteredHalls = availableHalls.filter(hall => {
+                        switch (category) {
+                            case "premium": return hall.pricePerHour >= 900 && hall.pricePerHour <= 1000;
+                            case "mid-range": return hall.pricePerHour >= 600 && hall.pricePerHour <= 800;
+                            case "budget-friendly": return hall.pricePerHour < 600;
+                            default: return true;
+                        }
+                    });
+                }
+                displayHalls(filteredHalls);
+            } catch (error) {
+                console.error("Error fetching event hall data:", error);
+                hallResultsDiv.innerHTML = `<p class="error">Failed to load event halls. Please try again later.</p>`;
+            }
+        }
+
+        function formatDateForDisplay(dateString) {
+            if (!dateString) return "Flexible";
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('en-US', options);
+        }
+
+        function displayHalls(halls) {
+            const hallResultsDiv = document.getElementById('hallResults');
+            hallResultsDiv.innerHTML = '';
+            
+            if (halls.length === 0) {
+                hallResultsDiv.innerHTML = `<p>No event halls found for the selected criteria.</p>`;
+                return;
+            }
+            
+            halls.forEach((hall) => {
+                const hallHtml = `
+                    <div class="hall-card slide-up">
+                        ${hall.image ? `
+                            <img src="data:image/jpeg;base64,${hall.image}" alt="${hall.hallType}"/>
+                        ` : `
+                            <div style="height:200px;background:#f0f0f0;display:flex;align-items:center;justify-content:center;">
+                                <i class="fas fa-image" style="font-size:50px;color:#ccc;"></i>
+                            </div>
+                        `}
+                        <div class="hall-content">
+                            <h4>${hall.hallType}</h4>
+                            <p><i class="fas fa-map-marker-alt"></i> ${hall.location}</p>
+                            <p><i class="fas fa-users"></i> ${hall.seatingCapacity} people</p>
+                            <p class="price"><i class="fas fa-tag"></i> $${hall.pricePerHour}/hour</p>
+                            <div class="availability">
+                                <i class="far fa-calendar-alt"></i>
+                                <span>${hall.formattedFrom} - ${hall.formattedTo}</span>
+                            </div>
+                            <button onclick="selectHall(${hall.id})">
+                                <i class="fas fa-bookmark"></i> Book Now
+                            </button>
+                        </div>
+                    </div>
+                `;
+                hallResultsDiv.innerHTML += hallHtml;
+            });
+        }
+
+        async function fetchWeather(city) {
+            try {
+                const response = await fetch(`${WEATHER_API_URL}?q=${city}&appid=${WEATHER_API_KEY}`);
+                const data = await response.json();
+                if (data.weather && data.main) {
+                    const weatherInfo = `
+                        <p><i class="fas fa-cloud-sun"></i> <strong>Weather in ${city}:</strong></p>
+                        <p>Temperature: ${(data.main.temp - 273.15).toFixed(2)}°C</p>
+                        <p>Conditions: ${data.weather[0].description}</p>
+                    `;
+                    document.getElementById('weatherMessage').innerHTML = weatherInfo;
+                }
+            } catch (error) {
+                console.error("Error fetching weather data:", error);
+            }
+        }
+
+        function searchHalls() {
+            const location = document.getElementById('city').value.trim().toLowerCase();
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            
+            let filteredHalls = availableHalls.filter((hall) => {
+                const isLocationMatch = location ? hall.location.trim().toLowerCase() === location : true;
+                const isDateMatch = (startDate && endDate) ? isDateWithinRange(startDate, endDate, hall.availableFrom, hall.availableTo) : true;
+                return isLocationMatch && isDateMatch;
+            });
+            
+            displayHalls(filteredHalls);
+            if (location) fetchWeather(location);
+        }
+
+        function toggleDropdown() {
+            const dropdownMenu = document.getElementById("dropdownMenu");
+            dropdownMenu.style.display = dropdownMenu.style.display === "block" ? "none" : "block";
+        }
+
+        function isDateWithinRange(startDate, endDate, availableFrom, availableTo) {
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+            const from = new Date(availableFrom);
+            const to = new Date(availableTo);
+            return start >= from && end <= to;
+        }
+
+        function selectHall(hallId) {
+            const hall = availableHalls.find(h => h.id === hallId);
+            if (hall) {
+                // Format dates to ISO string before passing
+                const fromDate = new Date(hall.availableFrom).toISOString().split('T')[0];
+                const toDate = new Date(hall.availableTo).toISOString().split('T')[0];
+                
+                window.location.href = `/equipment?id=${hall.id}` +
+                                      `&hallType=${encodeURIComponent(hall.hallType)}` +
+                                      `&location=${encodeURIComponent(hall.location)}` +
+                                      `&pricePerHour=${hall.pricePerHour}` +
+                                      `&availableFrom=${fromDate}` +
+                                      `&availableTo=${toDate}`;
+            }
+        }
+
+        function handleLogout(event) {
+            event.preventDefault();
+            // Add logout animation
+            document.querySelector('.logout i').className = 'fas fa-spinner fa-spin';
+            setTimeout(() => {
+                window.location.href = "/home";
+            }, 1000);
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const dropdownMenu = document.getElementById('dropdownMenu');
+            const userIcon = document.querySelector('.user-icon');
+            
+            if (dropdownMenu.style.display === 'block' && 
+                !dropdownMenu.contains(event.target) && 
+                !userIcon.contains(event.target)) {
+                dropdownMenu.style.display = 'none';
+            }
+        });
+
+        // Initialize date inputs
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('startDate').min = today;
+            document.getElementById('endDate').min = today;
+            
+            fetchAndDisplayHalls();
+        });
+    </script>
+</body>
+</html>

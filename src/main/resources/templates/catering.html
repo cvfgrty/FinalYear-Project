@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catering Services</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+        .header-info {
+            background-color: #f0f0f0;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .menu-tabs {
+            display: flex;
+            margin-bottom: 15px;
+        }
+        .menu-tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            background: #e0e0e0;
+            margin-right: 5px;
+            border-radius: 5px 5px 0 0;
+        }
+        .menu-tab.active {
+            background: white;
+            font-weight: bold;
+            border: 1px solid #ddd;
+            border-bottom: 1px solid white;
+        }
+        .menu-content {
+            display: none;
+            padding: 20px;
+            background: white;
+            border-radius: 0 5px 5px 5px;
+            border: 1px solid #ddd;
+        }
+        .menu-content.active {
+            display: block;
+        }
+        .menu-category {
+            margin-bottom: 20px;
+        }
+        .category-title {
+            font-weight: bold;
+            color: #d35400;
+            margin-bottom: 10px;
+        }
+        .menu-item {
+            margin-left: 15px;
+            margin-bottom: 5px;
+        }
+        .price-calculator {
+            margin-top: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .total-price {
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            padding: 10px;
+            background: #f8f8f8;
+            border-radius: 4px;
+        }
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn-cancel {
+            background: #e0e0e0;
+        }
+        .btn-save {
+            background: #d35400;
+            color: white;
+        }
+        .vendor-details {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed #ddd;
+}
+
+.vendor-details p {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+
+.vendor-details i {
+    color: #4a6bff;
+    width: 16px;
+    text-align: center;
+}
+    </style>
+</head>
+<body>
+    <h1>Catering Services</h1>
+    
+    <div class="header-info">
+        <p><strong>Hall:</strong> <span th:text="${hallType}">Conference</span></p>
+        <p><strong>Location:</strong> <span th:text="${location}">Rajamandry</span></p>
+        <p><strong>Date:</strong> <span th:text="${availableFrom} + ' to ' + ${availableTo}">2025-04-01 to 2025-04-05</span></p>
+    </div>
+
+    <h3>Menu Type</h3>
+    <div class="menu-tabs">
+        <div class="menu-tab active" data-tab="veg">Vegetarian</div>
+        <div class="menu-tab" data-tab="nonveg">Non-Vegetarian</div>
+    </div>
+    
+    <!-- Vegetarian Menu -->
+    <div id="veg-menu" class="menu-content active">
+        <h4>Vegetarian Basic ($50 per person)</h4>
+        
+        <div class="menu-category">
+            <div class="category-title">Starters (Choose 2):</div>
+            <div class="menu-item">- Vegetable Samosa</div>
+            <div class="menu-item">- Paneer Pakora</div>
+            <div class="menu-item">- Aloo Tikki</div>
+        </div>
+        
+        <div class="menu-category">
+            <div class="category-title">Main Course:</div>
+            <div class="menu-item">- Dal Tadka</div>
+            <div class="menu-item">- Mix Vegetable</div>
+            <div class="menu-item">- Jeera Rice</div>
+            <div class="menu-item">- Roti/Naan</div>
+        </div>
+        
+        <div class="menu-category">
+            <div class="category-title">Desserts (Choose 1):</div>
+            <div class="menu-item">- Gulab Jamun</div>
+            <div class="menu-item">- Ice Cream</div>
+        </div>
+    </div>
+    
+    <!-- Non-Vegetarian Menu -->
+    <div id="nonveg-menu" class="menu-content">
+        <h4>Non-Vegetarian Basic ($70 per person)</h4>
+        
+        <div class="menu-category">
+            <div class="category-title">Starters (Choose 2):</div>
+            <div class="menu-item">- Chicken Tikka</div>
+            <div class="menu-item">- Fish Fry</div>
+            <div class="menu-item">- Mutton Kebab</div>
+        </div>
+        
+        <div class="menu-category">
+            <div class="category-title">Main Course:</div>
+            <div class="menu-item">- Chicken Curry</div>
+            <div class="menu-item">- Dal Tadka</div>
+            <div class="menu-item">- Jeera Rice</div>
+            <div class="menu-item">- Roti/Naan</div>
+        </div>
+        
+        <div class="menu-category">
+            <div class="category-title">Desserts (Choose 1):</div>
+            <div class="menu-item">- Gulab Jamun</div>
+            <div class="menu-item">- Ice Cream</div>
+        </div>
+    </div>
+    
+    <div class="price-calculator">
+        <div class="form-group">
+            <label for="peopleCount">Number of Guests</label>
+            <input type="number" id="peopleCount" min="10" value="50">
+        </div>
+        
+        <div class="form-group">
+            <label for="vendorSelect">Select Vendor</label>
+            <select id="vendorSelect">
+                <option value="">-- Select Vendor --</option>
+                <option value="gourmet">Gourmet Catering</option>
+                <option value="royal">Royal Kitchen</option>
+                <option value="spice">Spice Delight</option>
+            </select>
+        </div>
+        
+        <div class="total-price" id="totalPrice">
+            Total Price: $2500.00
+        </div>
+        
+        <div class="action-buttons">
+            <button class="btn btn-cancel" id="cancelBtn">Cancel</button>
+            <button class="btn btn-save" id="saveBtn">Save Selection</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get all required elements first
+            const peopleCount = document.getElementById('peopleCount');
+            const vendorSelect = document.getElementById('vendorSelect');
+            const totalPrice = document.getElementById('totalPrice');
+            const saveBtn = document.getElementById('saveBtn');
+            const cancelBtn = document.getElementById('cancelBtn');
+            
+            // Verify elements exist
+            if (!peopleCount || !vendorSelect || !totalPrice || !saveBtn || !cancelBtn) {
+                console.error('Required elements not found!');
+                return;
+            }
+
+            // Get URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            const hallId = urlParams.get('hallId');
+            const hallType = urlParams.get('hallType');
+            const location = urlParams.get('location');
+            const pricePerHour = urlParams.get('pricePerHour');
+            const availableFrom = urlParams.get('availableFrom');
+            const availableTo = urlParams.get('availableTo');
+
+            // Tab switching
+            const tabs = document.querySelectorAll('.menu-tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    document.querySelectorAll('.menu-content').forEach(c => {
+                        c.classList.remove('active');
+                    });
+                    
+                    const tabId = this.getAttribute('data-tab');
+                    document.getElementById(tabId + '-menu').classList.add('active');
+                    
+                    calculateTotal();
+                });
+            });
+
+            function calculateTotal() {
+                const count = parseInt(peopleCount.value) || 50;
+                const isVeg = document.querySelector('.menu-tab.active').getAttribute('data-tab') === 'veg';
+                const rate = isVeg ? 50 : 70;
+                const total = count * rate;
+                
+                totalPrice.textContent = `Total Price: $${total.toFixed(2)}`;
+                return total;
+            }
+            
+            peopleCount.addEventListener('input', calculateTotal);
+            
+            saveBtn.addEventListener('click', function() {
+                const total = calculateTotal();
+                const isVeg = document.querySelector('.menu-tab.active').getAttribute('data-tab') === 'veg';
+                const count = parseInt(peopleCount.value) || 50;
+                const vendor = vendorSelect.value;
+                
+                if (!vendor) {
+                    alert('Please select a vendor');
+                    return;
+                }
+
+                // Create complete catering data object
+                const cateringData = {
+                    id: 5, // Must match ID in equipmentData array
+                    name: "Catering Services",
+                    description: "Delicious buffet with various cuisine options",
+                    basePrice: total,
+                    image: isVeg ? 
+                        "https://images.unsplash.com/photo-1547592180-85f173990554?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" :
+                        "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80",
+                    detailsPage: "catering-services",
+                    menuType: isVeg ? "Vegetarian" : "Non-Vegetarian",
+                    peopleCount: count,
+                    vendor: vendor,
+                    eventTypes: ["wedding", "conference", "birthday"],
+                    hallId: hallId,
+                    hallType: hallType,
+                    location: location,
+                    pricePerHour: pricePerHour,
+                    availableFrom: availableFrom,
+                    availableTo: availableTo
+                };
+                function saveCateringSelection() {
+                    const total = calculateTotal();
+                    const isVeg = document.querySelector('.menu-tab.active').getAttribute('data-tab') === 'veg';
+                    const count = parseInt(document.getElementById('peopleCount').value) || 50;
+                    const vendorSelect = document.getElementById('vendorSelect');
+                    const selectedOption = vendorSelect.options[vendorSelect.selectedIndex];
+                    
+                    const cateringData = {
+                        id: 5,
+                        name: "Catering Services",
+                        description: "Delicious buffet with various cuisine options",
+                        basePrice: total,
+                        image: isVeg ? 
+                            "https://images.unsplash.com/photo-1547592180-85f173990554?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" :
+                            "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80",
+                        detailsPage: "catering",
+                        menuType: isVeg ? "Vegetarian" : "Non-Vegetarian",
+                        peopleCount: count,
+                        vendor: {
+                            id: selectedOption.value,
+                            name: selectedOption.text,
+                            phone: selectedOption.getAttribute('data-phone') || 'Not provided'
+                        }
+                    };
+                    
+                    // Update session storage
+                    let selectedEquipment = JSON.parse(sessionStorage.getItem('selectedEquipment') || '[]');
+                    selectedEquipment = selectedEquipment.filter(item => item.id !== 5); // Remove existing catering if any
+                    selectedEquipment.push(cateringData);
+                    sessionStorage.setItem('selectedEquipment', JSON.stringify(selectedEquipment));
+                    
+                    // Redirect back
+                    const params = new URLSearchParams(window.location.search);
+                    params.set('updated', 'true');
+                    params.set('equipmentId', '5');
+                    params.set('newPrice', total);
+                    window.location.href = `equipment.html?${params.toString()}`;
+                }
+
+                // Save to session storage
+                let selectedEquipment = JSON.parse(sessionStorage.getItem('selectedEquipment') || '[]');
+                selectedEquipment = selectedEquipment.filter(item => item.id !== 5);
+                selectedEquipment.push(cateringData);
+                sessionStorage.setItem('selectedEquipment', JSON.stringify(selectedEquipment));
+
+                // Build redirect URL
+                const redirectParams = new URLSearchParams();
+                redirectParams.append('id', hallId);
+                redirectParams.append('hallType', hallType);
+                redirectParams.append('location', location);
+                redirectParams.append('pricePerHour', pricePerHour);
+                redirectParams.append('availableFrom', availableFrom);
+                redirectParams.append('availableTo', availableTo);
+                redirectParams.append('updated', 'true');
+                redirectParams.append('equipmentId', '5');
+                redirectParams.append('newPrice', total);
+                
+                window.location.href = `/event-halls/equipment?${redirectParams.toString()}`;
+            });
+            
+            cancelBtn.addEventListener('click', function() {
+                if (confirm('Are you sure you want to cancel?')) {
+                    window.history.back();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basic Sound System Customization</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #00b894;
+            --secondary-color: #55efc4;
+            --accent-color: #ffeaa7;
+            --dark-color: #2d3436;
+            --light-color: #f5f6fa;
+            --success-color: #00b894;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #00b894 0%, #55efc4 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--light-color);
+            background-image: url('https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            background-blend-mode: overlay;
+            animation: gradientBG 15s ease infinite;
+        }
+        
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .customization-container {
+            background: rgba(45, 52, 54, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            width: 100%;
+            max-width: 600px;
+            backdrop-filter: blur(10px);
+            transform: translateY(0);
+            opacity: 1;
+            transition: all 0.5s ease;
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        h1 {
+            color: var(--light-color);
+            margin-bottom: 20px;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        h1 i {
+            color: var(--accent-color);
+        }
+        
+        .hall-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .hall-info p {
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+        
+        .price-info {
+            background: rgba(0, 184, 148, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--success-color);
+        }
+        
+        .price-info p {
+            font-size: 18px;
+            font-weight: 500;
+        }
+        
+        .customization-form {
+            margin-top: 20px;
+        }
+        
+        h2 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: var(--secondary-color);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--light-color);
+            font-size: 16px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            border-left: 3px solid var(--primary-color);
+        }
+        
+        .form-control:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 0 2px var(--primary-color);
+        }
+        
+        .form-control option {
+            background: var(--dark-color);
+            color: var(--light-color);
+        }
+        
+        .total-section {
+            background: rgba(0, 184, 148, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 25px 0;
+            text-align: center;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .total-section h3 {
+            font-size: 22px;
+            color: var(--light-color);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn i {
+            font-size: 18px;
+        }
+        
+        .btn.primary {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .btn.primary:hover {
+            background: #00a884;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 184, 148, 0.4);
+        }
+        
+        .btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--light-color);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        /* Pulse animation for price change */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .price-change {
+            animation: pulse 0.5s ease;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .customization-container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="customization-container">
+        <h1><i class="fas fa-volume-down"></i> Basic Sound System</h1>
+        
+        <div class="hall-info">
+            <p>Hall: <span id="hallType"></span></p>
+            <p>Location: <span id="location"></span></p>
+        </div>
+        
+        <div class="price-info">
+            <p>Base Price: $<span id="basePrice">1000.00</span></p>
+        </div>
+        
+        <div class="customization-form">
+            <h2>Select Vendor</h2>
+            <select id="vendor" class="form-control">
+                <option value="">-- Select Vendor --</option>
+                <option value="1">Basic Audio (+$500)</option>
+                <option value="2">Standard Sound (+$400)</option>
+            </select>
+            
+            <div class="total-section">
+                <h3>Total Price: $<span id="totalPrice">1000.00</span></h3>
+            </div>
+            
+            <div class="action-buttons">
+                <button id="cancelBtn" class="btn secondary">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button id="saveBtn" class="btn primary">
+                    <i class="fas fa-save"></i> Save Selection
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            document.getElementById('hallType').textContent = urlParams.get('hallType') || '';
+            document.getElementById('location').textContent = urlParams.get('location') || '';
+
+            // Get the current price if coming from an update
+            const currentPrice = parseFloat(urlParams.get('currentPrice')) || 1000;
+            document.getElementById('basePrice').textContent = currentPrice.toFixed(2);
+            document.getElementById('totalPrice').textContent = currentPrice.toFixed(2);
+
+            const vendors = [
+                { id: 1, name: "Basic Audio", phone: "555-0201", price: 500 },
+                { id: 2, name: "Standard Sound", phone: "555-0202", price: 400 }
+            ];
+
+            const vendorSelect = document.getElementById('vendor');
+            vendorSelect.addEventListener('change', calculateTotal);
+
+            document.getElementById('saveBtn').addEventListener('click', saveSelection);
+            document.getElementById('cancelBtn').addEventListener('click', cancelSelection);
+
+            function calculateTotal() {
+                const selectedVendorId = parseInt(vendorSelect.value);
+                const vendor = vendors.find(v => v.id === selectedVendorId);
+                const total = currentPrice + (vendor ? vendor.price : 0);
+                const totalElement = document.getElementById('totalPrice');
+                
+                // Add animation class
+                totalElement.classList.add('price-change');
+                
+                // Update price
+                totalElement.textContent = total.toFixed(2);
+                
+                // Remove animation class after animation completes
+                setTimeout(() => {
+                    totalElement.classList.remove('price-change');
+                }, 500);
+                
+                return total;
+            }
+
+            function saveSelection() {
+                const total = calculateTotal();
+                const selectedVendorId = parseInt(vendorSelect.value);
+                
+                if (!selectedVendorId) {
+                    alert('Please select a vendor');
+                    return;
+                }
+
+                const vendor = vendors.find(v => v.id === selectedVendorId);
+
+                const equipmentData = {
+                    id: 3,
+                    name: "Basic Sound System",
+                    basePrice: total,
+                    vendor: vendor,
+                    detailsPage: "basic-sound"
+                };
+
+                // Get all current URL parameters
+                const urlParams = new URLSearchParams(window.location.search);
+                
+                // Build redirect URL using URLSearchParams for proper encoding
+                const redirectParams = new URLSearchParams();
+                redirectParams.append('id', urlParams.get('hallId') || '0');
+                redirectParams.append('hallType', urlParams.get('hallType') || '');
+                redirectParams.append('location', urlParams.get('location') || 'Main Venue');
+                redirectParams.append('pricePerHour', urlParams.get('pricePerHour') || '100');
+                redirectParams.append('availableFrom', urlParams.get('availableFrom') || '');
+                redirectParams.append('availableTo', urlParams.get('availableTo') || '');
+                redirectParams.append('updated', 'true');
+                redirectParams.append('equipmentId', '3');
+                redirectParams.append('newPrice', total);
+
+                // Save to session storage (fixed the default value)
+                let selectedEquipment = JSON.parse(sessionStorage.getItem('selectedEquipment') || '[]');
+                selectedEquipment = selectedEquipment.filter(item => item.id !== 3);
+                selectedEquipment.push(equipmentData);
+                sessionStorage.setItem('selectedEquipment', JSON.stringify(selectedEquipment));
+
+                // Add button click animation
+                const saveBtn = document.getElementById('saveBtn');
+                saveBtn.classList.add('clicked');
+                setTimeout(() => {
+                    saveBtn.classList.remove('clicked');
+                    // Redirect after animation
+                    window.location.href = `/event-halls/equipment?${redirectParams.toString()}`;
+                }, 300);
+            }
+
+            function cancelSelection() {
+                // Add button click animation
+                const cancelBtn = document.getElementById('cancelBtn');
+                cancelBtn.classList.add('clicked');
+                setTimeout(() => {
+                    cancelBtn.classList.remove('clicked');
+                    window.history.back();
+                }, 300);
+            }
+        });
+    </script>
+</body>
+</html>
